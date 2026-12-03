@@ -16,24 +16,39 @@
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav ms-auto align-items-lg-center">
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('home') }}">Beranda</a>
+                    <a class="nav-link @if (request()->routeIs('home')) active @endif"
+                       href="{{ route('home') }}">Beranda</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link @if (request()->routeIs('courses.*')) active @endif"
-                       href="{{ route('courses.index') }}">Kursus</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link @if (request()->routeIs('enrollments.create', 'enrollments.store')) active @endif"
-                       href="{{ route('enrollments.create') }}">
-                        Pendaftaran
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link @if (request()->routeIs('enrollments.index')) active @endif"
-                       href="{{ route('enrollments.index') }}">
-                        Laporan Enrollment
-                    </a>
-                </li>
+
+                {{-- Menu staff: Admin dan Operator --}}
+                @auth
+                    @if (auth()->user()->isStaff())
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('courses.*')) active @endif"
+                               href="{{ route('courses.index') }}">Kursus</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('participants.*')) active @endif"
+                               href="{{ route('participants.index') }}">Participant</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('enrollments.create', 'enrollments.store')) active @endif"
+                               href="{{ route('enrollments.create') }}">Pendaftaran</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('enrollments.index')) active @endif"
+                               href="{{ route('enrollments.index') }}">Laporan Enrollment</a>
+                        </li>
+                    @endif
+
+                    {{-- Hanya Admin --}}
+                    @if (auth()->user()->isAdmin())
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('staff.*')) active @endif"
+                               href="{{ route('staff.index') }}">Akun Staff</a>
+                        </li>
+                    @endif
+                @endauth
 
                 @guest
                     <li class="nav-item">
@@ -41,14 +56,17 @@
                            href="{{ route('login') }}">Login</a>
                     </li>
                     <li class="nav-item ms-lg-2">
-                        <a class="btn btn-success btn-sm" href="{{ route('register') }}">Daftar</a>
+                        <a class="btn btn-success btn-sm" href="{{ route('registration.create') }}">Daftar Course</a>
                     </li>
                 @endguest
 
                 @auth
                     <li class="nav-item">
                         <a class="nav-link @if (request()->routeIs('profile')) active @endif"
-                           href="{{ route('profile') }}">Profil Saya ({{ auth()->user()->name }})</a>
+                           href="{{ route('profile') }}">
+                            Profil Saya ({{ auth()->user()->name }})
+                            <span class="badge {{ auth()->user()->isAdmin() ? 'text-bg-light' : 'text-bg-secondary' }} ms-1">{{ strtoupper(auth()->user()->role) }}</span>
+                        </a>
                     </li>
                     <li class="nav-item ms-lg-2">
                         <form method="POST" action="{{ route('logout') }}" class="d-inline">

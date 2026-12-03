@@ -10,7 +10,7 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Password disimpan dalam bentuk hash (bcrypt), bukan teks biasa.
+        // Password selalu disimpan dalam bentuk hash (bcrypt).
         User::updateOrCreate(
             ['username' => 'admin'],
             [
@@ -24,15 +24,18 @@ class AdminUserSeeder extends Seeder
             ]
         );
 
+        // Akun contoh lama (UAS 14) diganti dengan akun operator (UAS 15).
+        User::where('username', 'peserta')->delete();
+
         User::updateOrCreate(
-            ['username' => 'peserta'],
+            ['username' => 'operator'],
             [
-                'name' => 'Peserta Contoh',
-                'email' => 'peserta@kursusku.test',
-                'password' => Hash::make('Peserta#12345'),
-                'role' => 'user',
+                'name' => 'Operator KursusKu',
+                'email' => 'operator@kursusku.test',
+                'password' => Hash::make('Operator#12345'),
+                'role' => 'operator',
                 'status' => 'active',
-                'position' => 'Peserta',
+                'position' => 'Operator',
                 'institution' => 'KursusKu',
             ]
         );

@@ -28,13 +28,18 @@
                                    class="btn btn-sm btn-outline-primary">Detail</a>
                                 <a href="{{ route('courses.edit', $course) }}"
                                    class="btn btn-sm btn-outline-warning">Edit</a>
-                                <form method="POST"
-                                      action="{{ route('courses.destroy', $course) }}"
-                                      onsubmit="return confirm('Hapus kursus ini? Enrollment yang terkait ikut terhapus (cascade).')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                                </form>
+
+                                {{-- Hapus hanya untuk Admin. Operator tidak melihat tombol ini,
+                                     dan route-nya juga ditolak (403) di server. --}}
+                                @if (auth()->user()?->isAdmin())
+                                    <form method="POST"
+                                          action="{{ route('courses.destroy', $course) }}"
+                                          onsubmit="return confirm('Hapus kursus ini? Enrollment yang terkait ikut terhapus (cascade).')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
