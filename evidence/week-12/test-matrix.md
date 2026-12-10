@@ -1,60 +1,81 @@
-# Test Matrix Week 12 — Relasi Course, Participant, Enrollment
+# Pengujian Cascade Delete - Pertemuan 12
 
-Centang / isi setelah benar-benar dicoba di browser dan database. Kolom Expected adalah hasil yang diharapkan, bukan bukti.
+## 1. Cascade Test A: Menghapus Course Dummy
+Tujuan: Memastikan enrollment otomatis terhapus ketika course dihapus, sedangkan participant tetap tersimpan.
 
-## A. End-to-end (Langkah 10)
+### Kondisi sebelum penghapusan
+| Data | ID | Keterangan |
+| :--- | :--- | :--- |
+| Course | 14 | `TEST-CASCADE-COURSE` |
+| Participant | 7 | `cascade.course@example.test` |
+| Enrollment | 4 | `participant_id = 7, course_id = 14` |
 
-| No | Skenario | Expected | Actual | Status | Bukti |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Buka `/enrollments/create` | Participant dan course (status open) tampil di select | | Pass / Fail | |
-| 2 | Submit participant kosong | Ditolak, error dekat field | | Pass / Fail | |
-| 3 | Submit course kosong | Ditolak, error dekat field | | Pass / Fail | |
-| 4 | Alya → Laravel Dasar | Tersimpan, status `registered` | | Pass / Fail | |
-| 5 | Alya → Laravel Dasar lagi | Ditolak: "Participant ini sudah terdaftar pada course tersebut." | | Pass / Fail | |
-| 6 | Alya → PHP Dasar | Tersimpan | | Pass / Fail | |
-| 7 | Bima → Laravel Dasar | Tersimpan | | Pass / Fail | |
-| 8 | Buka `/enrollments` | Nama participant, course, start date, status benar | | Pass / Fail | |
+Jumlah enrollment yang terhubung: **1 record**.
 
-## B. Cascade (Langkah 11-12)
-
-| No | Skenario | Expected | Actual | Status | Bukti |
-| --- | --- | --- | --- | --- | --- |
-| 9 | Hapus Course dummy | Enrollment-nya hilang (count 0); Participant tetap ada | | Pass / Fail | |
-| 10 | Hapus Participant dummy | Enrollment-nya hilang (count 0); Course tetap ada | | Pass / Fail | |
-
-## C. Pemeriksaan database
-
-```sql
-SELECT id, participant_id, course_id, status FROM enrollments ORDER BY id DESC;
-SHOW CREATE TABLE enrollments;
+### Aksi pengujian
+```php
+App\Models\Course::find(14)->delete();
 ```
 
-Tempel hasil / catatan (FK, `ON DELETE CASCADE`, unique index gabungan):
+### Hasil setelah penghapusan
+| Pemeriksaan | Hasil |
+| :--- | :--- |
+| Course ID 14 | Terhapus |
+| Enrollment ID 4 | Terhapus otomatis (`cascadeOnDelete`) |
+| Participant ID 7 | Tetap ada |
 
+### Output hasil pengujian
+```json
+{
+    "test": "Cascade Test A: Menghapus Course Dummy",
+    "course_id": 14,
+    "participant_id": 7,
+    "enrollment_id": 4,
+    "initial_enrollment_count": 1,
+    "course_deleted": true,
+    "enrollment_deleted": true,
+    "participant_retained_after_course_deletion": true,
+    "pass": true
+}
 ```
-(tempel di sini)
+
+---
+
+## 2. Cascade Test B: Menghapus Participant Dummy
+Tujuan: Memastikan enrollment otomatis terhapus ketika participant dihapus, sedangkan course tetap tersimpan.
+
+### Kondisi sebelum penghapusan
+| Data | ID | Keterangan |
+| :--- | :--- | :--- |
+| Course | 15 | `TEST-CASCADE-PART` |
+| Participant | 8 | `cascade.participant@example.test` |
+| Enrollment | 5 | `participant_id = 8, course_id = 15` |
+
+Jumlah enrollment yang terhubung: **1 record**.
+
+### Aksi pengujian
+```php
+App\Models\Participant::find(8)->delete();
 ```
 
-## D. Tes otomatis
+### Hasil setelah penghapusan
+| Pemeriksaan | Hasil |
+| :--- | :--- |
+| Participant ID 8 | Terhapus |
+| Enrollment ID 5 | Terhapus otomatis (`cascadeOnDelete`) |
+| Course ID 15 | Tetap ada |
 
-```bash
-php artisan test --filter=EnrollmentTest
+### Output hasil pengujian
+```json
+{
+    "test": "Cascade Test B: Menghapus Participant Dummy",
+    "course_id": 15,
+    "participant_id": 8,
+    "enrollment_id": 5,
+    "initial_enrollment_count": 1,
+    "participant_deleted": true,
+    "enrollment_deleted": true,
+    "course_retained_after_participant_deletion": true,
+    "pass": true
+}
 ```
-
-```
-(tempel ringkasan output)
-```
-
-## E. Pertanyaan dosen (code defense)
-
-1. Dari mana `participant->name` berasal? ........
-2. Dari mana `course->start_date` berasal? ........
-3. Mengapa enrollment menyimpan id, bukan nama? ........
-
-## F. Refleksi
-
-1. Apa fungsi foreign key dibanding sekadar menyimpan angka id?
-2. Mengapa unique harus pada pasangan participant-course?
-3. Mengapa `start_date` tidak disimpan ulang pada `enrollments`?
-4. Apa yang terjadi jika cascade tidak dipasang?
-5. Apa perbedaan `belongsTo()` dan `hasMany()`?

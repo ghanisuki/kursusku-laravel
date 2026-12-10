@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use App\Support\ActivityLogger;
+use App\Support\CourseMedia;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class CourseController extends Controller
 {
@@ -65,7 +68,18 @@ class CourseController extends Controller
 
     public function store(StoreCourseRequest $request)
     {
-        Course::create($request->validated());
+        $payload = Arr::except($request->validated(), ['cover', 'icon']);
+
+        if ($request->hasFile('cover')) {
+            $payload['cover_path'] = CourseMedia::store($request->file('cover'));
+        }
+        if ($request->hasFile('icon')) {
+            $payload['icon_path'] = CourseMedia::store($request->file('icon'));
+        }
+
+        $course = Course::create($payload);
+
+        ActivityLogger::log('create', 'Course', $course->id, "Menambahkan Course {$course->code} - {$course->name}.");
 
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil ditambahkan.');
@@ -86,7 +100,28 @@ class CourseController extends Controller
 
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        $course->update($request->validated());
+        $payload = Arr::except($request->validated(), ['cover', 'icon']);
+
+        // Ganti gambar: simpan yang baru, lalu hapus file lama.
+        if ($request->hasFile('cover')) {
+            $old = $course->cover_path;
+            $payload['cover_path'] = CourseMedia::store($request->file('cover'));
+            CourseMedia::delete($old);
+        }
+        if ($request->hasFile('icon')) {
+            $old = $course->icon_path;
+            $payload['icon_path'] = CourseMedia::store($request->file('icon'));
+            CourseMedia::delete($old);
+        }
+
+        $course->update($payload);
+
+        ActivityLogger::log(
+            'update',
+            'Course',
+            $course->id,
+            "Memperbarui Course {$course->code} - {$course->name}." . ActivityLogger::changes($course)
+        );
 
         return to_route('courses.show', $course)
             ->with('success', 'Kursus berhasil diperbarui.');
@@ -94,7 +129,13 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        $label = "{$course->code} - {$course->name}";
+
+        CourseMedia::delete($course->cover_path);
+        CourseMedia::delete($course->icon_path);
         $course->delete();
+
+        ActivityLogger::log('delete', 'Course', $course->id, "Menghapus Course {$label}.");
 
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil dihapus.');

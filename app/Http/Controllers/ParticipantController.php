@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Participant;
+use App\Support\ActivityLogger;
 use App\Support\ParticipantPhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,9 @@ class ParticipantController extends Controller
             $payload['photo_path'] = ParticipantPhoto::store($request->file('photo'));
         }
 
-        Participant::create($payload);
+        $participant = Participant::create($payload);
+
+        ActivityLogger::log('create', 'Participant', $participant->id, "Menambahkan participant {$participant->name}.");
 
         return to_route('participants.index')->with('success', 'Participant berhasil ditambahkan.');
     }
@@ -83,6 +86,13 @@ class ParticipantController extends Controller
 
         $participant->update($payload);
 
+        ActivityLogger::log(
+            'update',
+            'Participant',
+            $participant->id,
+            "Memperbarui participant {$participant->name}." . ActivityLogger::changes($participant)
+        );
+
         return to_route('participants.show', $participant)->with('success', 'Participant berhasil diperbarui.');
     }
 
@@ -93,6 +103,8 @@ class ParticipantController extends Controller
 
         // Enrollment ikut terhapus lewat cascade di database.
         $participant->delete();
+
+        ActivityLogger::log('delete', 'Participant', $participant->id, "Menghapus participant {$participant->name}.");
 
         return to_route('participants.index')->with('success', 'Participant berhasil dihapus.');
     }

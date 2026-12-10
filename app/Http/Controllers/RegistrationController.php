@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
+use App\Support\ActivityLogger;
 use App\Support\ParticipantPhoto;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -86,7 +87,9 @@ class RegistrationController extends Controller
             : null;
 
         try {
-            DB::transaction(function () use (&$participant, $isNew, $data, $course, $photoPath) {
+            $enrollment = null;
+
+            DB::transaction(function () use (&$participant, &$enrollment, $isNew, $data, $course, $photoPath) {
                 if ($isNew) {
                     $participant = Participant::create([
                         'name' => $data['name'],
@@ -96,7 +99,7 @@ class RegistrationController extends Controller
                     ]);
                 }
 
-                Enrollment::create([
+                $enrollment = Enrollment::create([
                     'participant_id' => $participant->id,
                     'course_id' => $course->id,
                     'status' => 'registered',
@@ -110,6 +113,13 @@ class RegistrationController extends Controller
                 'email' => 'Email ini sudah terdaftar pada course tersebut.',
             ]);
         }
+
+        ActivityLogger::log(
+            'create',
+            'Enrollment',
+            $enrollment?->id,
+            "Pendaftaran publik: {$participant->name} mendaftar ke Course {$course->name}."
+        );
 
         $message = $isNew
             ? "Pendaftaran berhasil. Participant baru dibuat atas nama {$participant->name} untuk course {$course->name}."

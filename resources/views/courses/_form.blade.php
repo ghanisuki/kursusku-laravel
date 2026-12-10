@@ -81,4 +81,81 @@
             @enderror
         </div>
     </div>
+    <hr>
+    <h2 class="h6 text-uppercase text-secondary mb-3">Detail Course</h2>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label for="instructor" class="form-label">Instruktur</label>
+            <input type="text" id="instructor" name="instructor" maxlength="100"
+                   value="{{ old('instructor', $course?->instructor) }}"
+                   class="form-control @error('instructor') is-invalid @enderror">
+            @error('instructor')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="duration" class="form-label">Durasi</label>
+            <input type="text" id="duration" name="duration" maxlength="50" placeholder="Contoh: 8 pertemuan"
+                   value="{{ old('duration', $course?->duration) }}"
+                   class="form-control @error('duration') is-invalid @enderror">
+            @error('duration')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="level" class="form-label">Level</label>
+            <select id="level" name="level" class="form-select @error('level') is-invalid @enderror">
+                <option value="">-- Pilih level --</option>
+                @foreach (\App\Models\Course::LEVELS as $level)
+                    <option value="{{ $level }}" @selected(old('level', $course?->level) === $level)>{{ $level }}</option>
+                @endforeach
+            </select>
+            @error('level')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="learning_points" class="form-label">Materi Pembelajaran</label>
+        <textarea id="learning_points" name="learning_points" rows="4" maxlength="2000"
+                  placeholder="Satu baris = satu poin materi"
+                  class="form-control @error('learning_points') is-invalid @enderror">{{ old('learning_points', $course?->learning_points) }}</textarea>
+        @error('learning_points')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+        <div class="form-text">Tulis satu poin per baris. Tampil sebagai daftar di halaman detail.</div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label for="cover" class="form-label">Cover Course</label>
+            @if ($course?->cover_url)
+                <div class="mb-2 rounded overflow-hidden border">
+                    @include('partials.course-cover', ['course' => $course, 'height' => 120])
+                </div>
+            @endif
+            <input type="file" id="cover" name="cover"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                   class="form-control @error('cover') is-invalid @enderror">
+            @error('cover')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+            <div class="form-text">JPG, PNG, atau WEBP. Maksimal 3 MB. Jika kosong, dipakai cover default.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="icon" class="form-label">Icon Course</label>
+            @if ($course)
+                <div class="mb-2">@include('partials.course-icon', ['course' => $course, 'size' => 64])</div>
+            @endif
+            <input type="file" id="icon" name="icon"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                   class="form-control @error('icon') is-invalid @enderror">
+            @error('icon')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+            <div class="form-text">JPG, PNG, atau WEBP. Maksimal 1 MB. Format persegi disarankan.</div>
+        </div>
+    </div>
 </div>

@@ -8,7 +8,7 @@
     <a href="{{ route('courses.show', $course) }}" class="btn btn-outline-secondary">Batal</a>
 </div>
 
-<form method="POST" action="{{ route('courses.update', $course) }}" class="card shadow-sm" novalidate>
+<form method="POST" action="{{ route('courses.update', $course) }}" enctype="multipart/form-data" class="card shadow-sm" novalidate>
     @csrf
     @method('PUT')
 

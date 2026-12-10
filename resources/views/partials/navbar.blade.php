@@ -20,9 +20,18 @@
                        href="{{ route('home') }}">Beranda</a>
                 </li>
 
+                <li class="nav-item">
+                    <a class="nav-link @if (request()->routeIs('catalog.*')) active @endif"
+                       href="{{ route('catalog.index') }}">Katalog</a>
+                </li>
+
                 {{-- Menu staff: Admin dan Operator --}}
                 @auth
                     @if (auth()->user()->isStaff())
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('dashboard')) active @endif"
+                               href="{{ route('dashboard') }}">Dashboard</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link @if (request()->routeIs('courses.*')) active @endif"
                                href="{{ route('courses.index') }}">Kursus</a>
@@ -43,6 +52,10 @@
 
                     {{-- Hanya Admin --}}
                     @if (auth()->user()->isAdmin())
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('activity-logs.*')) active @endif"
+                               href="{{ route('activity-logs.index') }}">Audit Log</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link @if (request()->routeIs('staff.*')) active @endif"
                                href="{{ route('staff.index') }}">Akun Staff</a>

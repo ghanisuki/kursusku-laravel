@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -61,7 +62,15 @@ class EnrollmentController extends Controller
 
         $data['status'] = 'registered';
 
-        Enrollment::create($data);
+        $enrollment = Enrollment::create($data);
+        $enrollment->load(['participant', 'course']);
+
+        ActivityLogger::log(
+            'create',
+            'Enrollment',
+            $enrollment->id,
+            "Mendaftarkan {$enrollment->participant->name} ke Course {$enrollment->course->name}."
+        );
 
         return to_route('enrollments.index')
             ->with('success', 'Enrollment berhasil disimpan.');

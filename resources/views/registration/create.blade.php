@@ -69,7 +69,7 @@
                             class="form-select @error('course_id') is-invalid @enderror" required>
                         <option value="">-- Pilih Program Kursus --</option>
                         @foreach ($courses as $course)
-                            <option value="{{ $course->id }}" @selected(old('course_id') == $course->id)>
+                            <option value="{{ $course->id }}" @selected(old('course_id', request('course')) == $course->id)>
                                 {{ $course->code }} - {{ $course->name }}
                             </option>
                         @endforeach

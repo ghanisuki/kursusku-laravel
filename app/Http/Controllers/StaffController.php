@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -56,7 +57,7 @@ class StaffController extends Controller
             'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->mixedCase()->numbers()->symbols()],
         ], $this->messages());
 
-        User::create([
+        $created = User::create([
             'name' => $data['name'],
             'username' => $data['username'],
             'email' => $data['email'],
@@ -64,6 +65,8 @@ class StaffController extends Controller
             'status' => $data['status'],
             'password' => Hash::make($data['password']),
         ]);
+
+        ActivityLogger::log('create', 'Staff', $created->id, "Menambahkan akun staff {$created->username} ({$created->role}).");
 
         return to_route('staff.index')->with('success', 'Akun staff berhasil ditambahkan.');
     }
@@ -108,6 +111,13 @@ class StaffController extends Controller
 
         $user->update($payload);
 
+        ActivityLogger::log(
+            'update',
+            'Staff',
+            $user->id,
+            "Memperbarui akun staff {$user->username}." . ActivityLogger::changes($user)
+        );
+
         return to_route('staff.index')->with('success', 'Akun staff berhasil diperbarui.');
     }
 
@@ -117,7 +127,10 @@ class StaffController extends Controller
             return to_route('staff.index')->withErrors(['staff' => 'Anda tidak dapat menghapus akun sendiri.']);
         }
 
+        $label = "{$user->username} ({$user->role})";
         $user->delete();
+
+        ActivityLogger::log('delete', 'Staff', $user->id, "Menghapus akun staff {$label}.");
 
         return to_route('staff.index')->with('success', 'Akun staff berhasil dihapus.');
     }

@@ -27,6 +27,26 @@
     </div>
 </section>
 
+@auth
+    @if (auth()->user()->isStaff())
+        <section class="pb-4">
+            <div class="card shadow-sm border-success">
+                <div class="card-body d-flex flex-wrap align-items-center gap-2">
+                    <span class="fw-semibold me-2">Panel Staff:</span>
+                    <a href="{{ route('dashboard') }}" class="btn btn-success btn-sm">Dashboard</a>
+                    <a href="{{ route('courses.index') }}" class="btn btn-outline-dark btn-sm">Course</a>
+                    <a href="{{ route('participants.index') }}" class="btn btn-outline-dark btn-sm">Participant</a>
+                    <a href="{{ route('enrollments.index') }}" class="btn btn-outline-dark btn-sm">Enrollment</a>
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('activity-logs.index') }}" class="btn btn-outline-dark btn-sm">Audit Log</a>
+                        <a href="{{ route('staff.index') }}" class="btn btn-outline-dark btn-sm">Akun Staff</a>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+@endauth
+
 <section class="pb-4">
     <h2 class="h4 fw-bold mb-3">Ringkasan Data</h2>
     <div class="row g-3">
@@ -66,19 +86,20 @@
 </section>
 
 <section class="pb-5">
-    <h2 class="h4 fw-bold mb-3">Program Belajar Unggulan</h2>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0">Program Belajar Unggulan</h2>
+        <a href="{{ route('catalog.index') }}" class="btn btn-outline-success btn-sm">Lihat Semua Course</a>
+    </div>
     <div class="row g-3">
-        @foreach ($featured as $course)
+        @forelse ($courses as $course)
             <div class="col-md-6 col-lg-4">
-                <article class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <span class="badge text-bg-light border mb-2">{{ $course['code'] }}</span>
-                        <h3 class="h5">{{ $course['name'] }}</h3>
-                        <p class="text-secondary mb-0">{{ $course['description'] }}</p>
-                    </div>
-                </article>
+                @include('partials.course-card', ['course' => $course])
             </div>
-        @endforeach
+        @empty
+            <div class="col-12">
+                <div class="alert alert-secondary mb-0">Belum ada course yang ditampilkan.</div>
+            </div>
+        @endforelse
     </div>
 </section>
 @endsection

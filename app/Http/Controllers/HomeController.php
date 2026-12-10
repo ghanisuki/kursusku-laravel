@@ -12,33 +12,13 @@ class HomeController extends Controller
     {
         $siteName = 'KursusKu';
 
-        $featured = [
-            [
-                'code' => 'WEB-01',
-                'name' => 'Web Dasar',
-                'description' => 'Belajar struktur HTML dan CSS dasar.',
-            ],
-            [
-                'code' => 'PHP-01',
-                'name' => 'PHP Dasar',
-                'description' => 'Belajar variabel, function, form, dan logika PHP.',
-            ],
-            [
-                'code' => 'LAR-01',
-                'name' => 'Laravel Fundamental',
-                'description' => 'Belajar route, controller, Blade, dan MVC.',
-            ],
-            [
-                'code' => 'UI-01',
-                'name' => 'UI Web Dasar',
-                'description' => 'Belajar prinsip tampilan web yang rapi.',
-            ],
-            [
-                'code' => 'JS-01',
-                'name' => 'JavaScript Dasar',
-                'description' => 'Belajar event, DOM, dan interaksi di halaman.',
-            ],
-        ];
+        // Course dari database (bukan draft) untuk kartu di beranda.
+        $courses = Course::query()
+            ->withCount('enrollments')
+            ->where('status', '!=', 'draft')
+            ->latest()
+            ->take(6)
+            ->get();
 
         // Ringkasan data (dashboard count, Milestone 13).
         $stats = [
@@ -48,6 +28,6 @@ class HomeController extends Controller
             'enrollments' => Enrollment::count(),
         ];
 
-        return view('home', compact('siteName', 'featured', 'stats'));
+        return view('home', compact('siteName', 'courses', 'stats'));
     }
 }

@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ParticipantController;
@@ -14,6 +17,10 @@ use Illuminate\Support\Facades\Route;
 // PUBLIK (tanpa login)
 // ---------------------------------------------------------------
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// UAS 16: katalog course publik (cover, icon, dan detail course).
+Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/katalog/{course}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // URL lama pertemuan 9. Form dummy diganti form enrollment yang memakai database.
 Route::redirect('/pendaftaran', '/enrollments/create');
@@ -64,6 +71,9 @@ Route::middleware('auth')->group(function () {
 // STAFF (Admin dan Operator): lihat, tambah, edit
 // ---------------------------------------------------------------
 Route::middleware(['auth', 'role:admin,operator'])->group(function () {
+    // UAS 16: dashboard analitik (KPI + grafik dari database).
+    Route::get('/admin', [DashboardController::class, 'index'])->name('dashboard');
+
     Route::resource('courses', CourseController::class)->except(['destroy']);
     Route::resource('participants', ParticipantController::class)->except(['destroy']);
     Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
@@ -73,6 +83,9 @@ Route::middleware(['auth', 'role:admin,operator'])->group(function () {
 // KHUSUS ADMIN: hapus data dan kelola akun staff
 // ---------------------------------------------------------------
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    // UAS 16: audit log aktivitas staff.
+    Route::get('/admin/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+
     Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
     Route::delete('/participants/{participant}', [ParticipantController::class, 'destroy'])->name('participants.destroy');
 

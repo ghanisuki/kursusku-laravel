@@ -17,7 +17,12 @@
                 @forelse ($courses as $course)
                     <tr>
                         <td>{{ $course->code }}</td>
-                        <td>{{ $course->name }}</td>
+                        <td>
+                            <a href="{{ route('courses.show', $course) }}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
+                                @include('partials.course-icon', ['course' => $course, 'size' => 36])
+                                <span>{{ $course->name }}</span>
+                            </a>
+                        </td>
                         <td>Rp {{ number_format($course->fee, 0, ',', '.') }}</td>
                         <td>{{ $course->quota }}</td>
                         <td>{{ $course->start_date?->format('d-m-Y') ?? '-' }}</td>
